@@ -69,11 +69,10 @@ figure{margin:0}
 /* ---------- Header ---------- */
 .site-head{background:rgba(255,255,255,.96)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
-.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;flex:none}
-.logo svg{flex:none}
-.logo .logo-word{font-size:20px;font-weight:800;letter-spacing:-0.04em;color:var(--ink)}
-.logo .logo-word em{font-style:normal;color:var(--yellow-deep)}
-.logo .logo-sub{display:none;font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;padding-left:10px;border-left:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.logo .logo-img{display:block;height:32px;width:auto;flex:none}
+.logo .logo-img-foot{height:26px}
+.logo .logo-sub{display:none;font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;padding-left:10px;border-left:1px solid var(--line);white-space:nowrap}
 .head-actions{display:flex;align-items:center;gap:18px}
 .head-link{font-size:14px;font-weight:700;color:var(--ink-2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .head-link:hover{color:var(--ink)}
@@ -214,22 +213,6 @@ figure{margin:0}
   aspect-ratio:4/5;
 }
 .portrait-wrap img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-.float-chip{
-  position:absolute;display:inline-flex;align-items:center;gap:8px;
-  background:#fff;border-radius:16px;padding:10px 14px;
-  box-shadow:var(--shadow-float);
-  font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;
-}
-.float-chip small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.3}
-.float-chip .fc-ico{width:30px;height:30px;border-radius:10px;background:var(--yellow);display:flex;align-items:center;justify-content:center;flex:none}
-.float-chip.is-tl{left:-14px;top:26px}
-.float-chip.is-bl{left:-18px;bottom:34px}
-.float-chip.is-br{right:-12px;bottom:86px}
-.hero-quote{
-  position:absolute;right:14px;top:14px;
-  background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  border-radius:12px;padding:7px 11px;font-size:12px;font-weight:700;color:var(--ink-2);
-}
 
 .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:34px;flex-wrap:wrap}
 .profile-strip{
@@ -296,31 +279,24 @@ figure{margin:0}
   aspect-ratio:4/5;box-shadow:0 34px 64px -42px rgba(22,24,29,.5), inset 0 0 0 1px rgba(22,24,29,.06);
 }
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-.about-photo .ph-badge{
-  position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;
-  background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  padding:9px 13px;border-radius:999px;font-size:12.5px;font-weight:800;box-shadow:var(--shadow-float);
+
+/* 예리쌤 프로필 블록 — edu-coach 코치 소개 레이아웃을 화이트+옐로 톤으로 */
+.about-copy{display:flex;flex-direction:column;gap:18px;padding-top:4px}
+.ap-head{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.ap-head .ap-name{font-size:32px;font-weight:800;letter-spacing:-0.045em;line-height:1.2}
+.ap-head .ap-role{font-size:16px;font-weight:800;color:#A26600;letter-spacing:-0.02em;line-height:1.4}
+.ap-head .ap-badge{display:inline-flex;align-items:center;height:26px;padding:0 11px;margin-top:8px;border-radius:999px;background:var(--yellow-soft);border:1px solid #F0D06A;font-size:12px;font-weight:800;color:var(--yellow-ink);letter-spacing:-0.01em}
+.ap-quote{
+  position:relative;margin:4px 0 0;padding:20px 54px 20px 22px;
+  border-left:5px solid var(--yellow-deep);border-radius:14px;
+  background:linear-gradient(90deg,#FFF6D6 0%,#FFF9E8 100%);
+  font-size:18px;font-weight:700;line-height:1.6;letter-spacing:-0.03em;color:var(--ink);
 }
-.about-photo .ph-badge i{width:7px;height:7px;border-radius:50%;background:var(--yellow-deep);font-style:normal}
-.about-copy{display:flex;flex-direction:column;gap:14px}
-.about-copy .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.about-copy .name-row h3{font-size:30px;letter-spacing:-0.04em}
-.about-copy .name-row .alias{font-size:15px;font-weight:700;color:var(--body)}
-.about-copy .name-row .pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--yellow);font-size:12px;font-weight:800;color:var(--ink)}
-.about-copy .role{font-size:14.5px;font-weight:700;color:var(--yellow-ink)}
-.about-copy blockquote{
-  margin:6px 0 0;padding:18px 20px;border-radius:18px;background:var(--yellow-pale);
-  border:1px solid #F4E7BE;font-size:17px;font-weight:700;line-height:1.6;letter-spacing:-0.03em;color:var(--ink);
-}
-.about-copy .bio{font-size:15.5px;color:var(--body);line-height:1.78}
-.tag-row{display:flex;flex-wrap:wrap;gap:6px}
-.tag{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2)}
-.stat3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:6px;padding-top:18px}
-.stat3 > div{display:flex;flex-direction:column;gap:1px;padding-right:10px}
-.stat3 > div + div{padding-left:16px;border-left:1px solid var(--line-2)}
-.stat3 strong{font-size:30px;font-weight:800;letter-spacing:-0.045em;line-height:1.2}
-.stat3 strong small{font-size:15px;font-weight:800;margin-left:2px}
-.stat3 span{font-size:12.5px;color:var(--body);font-weight:600}
+.ap-quote p{margin:0}
+.ap-quote .ap-qmark{position:absolute;right:16px;top:16px;color:#F6CE45;display:inline-flex;pointer-events:none}
+.ap-checks{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.ap-checks li{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;font-weight:600;color:var(--ink-2);line-height:1.55}
+.ap-checks .ck{width:22px;height:22px;border-radius:50%;background:#FFF9E8;box-shadow:inset 0 0 0 1.8px var(--yellow-deep);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
 
 .about-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:38px}
 .check-list{display:flex;flex-direction:column;gap:11px}
@@ -520,7 +496,8 @@ figure{margin:0}
   .site-head .wrap{min-height:52px}
   .head-actions{gap:8px}
   .head-actions .head-link{display:none}
-  .logo .logo-word{font-size:19px}
+  .logo .logo-img{height:28px}
+  .logo .logo-img-foot{height:24px}
   .pill-btn{min-height:36px;padding:0 13px;font-size:13px}
 
   .tabbar .wrap{padding:7px 10px}
@@ -566,11 +543,12 @@ figure{margin:0}
 
   .about-photo{max-width:100%}
   .about-photo .ph-frame{border-radius:26px}
-  .about-copy .name-row h3{font-size:26px}
-  .about-copy blockquote{font-size:15.5px;padding:15px 16px}
-  .about-copy .bio{font-size:14.5px}
-  .stat3 strong{font-size:25px}
-  .stat3 span{font-size:11px}
+  .ap-head .ap-name{font-size:28px}
+  .ap-head .ap-role{font-size:15px}
+  .ap-quote{font-size:15.5px;padding:16px 44px 16px 16px}
+  .ap-quote .ap-qmark{right:12px;top:13px}
+  .ap-quote .ap-qmark svg{width:22px;height:17px}
+  .ap-checks li{font-size:14.5px}
   .about-cards{grid-template-columns:1fr;gap:10px;margin-top:26px}
   .check-list li,.num-list li{font-size:14px}
 
