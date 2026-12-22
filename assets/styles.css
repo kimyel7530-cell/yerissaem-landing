@@ -5,7 +5,7 @@
 
 @font-face{
   font-family:'Pretendard';
-  src:url('fonts/pretendard-subset.woff2') format('woff2');
+  src:url('fonts/pretendard-subset.woff2?v=20261222b') format('woff2');
   font-weight:45 920;
   font-style:normal;
   font-display:swap;
@@ -70,7 +70,7 @@ figure{margin:0}
 .site-head{background:rgba(255,255,255,.96)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none}
-.logo .logo-img{display:block;height:32px;width:auto;flex:none}
+.logo .logo-img{display:block;height:30px;width:auto;max-height:30px;flex:none}
 .logo .logo-img-foot{height:26px}
 .logo .logo-sub{display:none;font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;padding-left:10px;border-left:1px solid var(--line);white-space:nowrap}
 .head-actions{display:flex;align-items:center;gap:18px}
@@ -204,7 +204,7 @@ figure{margin:0}
 .hero-trust span{display:inline-flex;align-items:center;gap:6px}
 .hero-trust svg{flex:none}
 
-.hero-visual{position:relative;display:flex;justify-content:center}
+.hero-visual{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
 .portrait-wrap{
   position:relative;width:100%;max-width:420px;
   border-radius:36px;overflow:hidden;
@@ -213,6 +213,18 @@ figure{margin:0}
   aspect-ratio:4/5;
 }
 .portrait-wrap img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+
+/* 히어로 프로필 사진 아래 약력 미니 블록 (옐로우 톤) */
+.hero-bio{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.hb-quote{
+  margin:0;padding:11px 15px;
+  border-left:5px solid var(--yellow-deep);border-radius:12px;
+  background:linear-gradient(90deg,#FFF6D6 0%,#FFF9E8 100%);
+  font-size:19px;font-weight:800;line-height:1.46;letter-spacing:-0.04em;color:var(--ink);
+}
+.hb-list{display:flex;flex-direction:column;gap:6px}
+.hb-list li{display:flex;align-items:flex-start;gap:7px;font-size:14.5px;font-weight:600;line-height:1.5;letter-spacing:-0.02em;color:var(--ink-2)}
+.hb-list .ck{width:20px;height:20px;border-radius:50%;background:#FFF9E8;box-shadow:inset 0 0 0 1.7px var(--yellow-deep);display:flex;align-items:center;justify-content:center;flex:none;margin-top:0.5px}
 
 .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:34px;flex-wrap:wrap}
 .profile-strip{
@@ -227,7 +239,7 @@ figure{margin:0}
 .profile-strip .ps-name span{font-weight:700;color:var(--body);font-size:13px;margin-left:4px}
 .profile-strip .ps-role{font-size:12.5px;color:var(--body);line-height:1.4;white-space:normal}
 .profile-strip .ps-go{margin-left:8px;font-size:13px;font-weight:800;color:var(--yellow-ink);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.hero-foot .hero-trust-note{font-size:13px;color:var(--muted);max-width:420px}
+
 
 /* ---------- Courses ---------- */
 .course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -479,7 +491,9 @@ figure{margin:0}
 
 @media (max-width:980px){
   .hero-grid{grid-template-columns:1fr;gap:30px}
-  .hero-visual{display:none}
+  .hero-visual{gap:0}
+  .portrait-wrap{display:none}
+  .hero-bio{max-width:520px}
   .about-grid{grid-template-columns:1fr;gap:28px}
   .about-photo{max-width:420px;width:100%}
   .consult-grid{grid-template-columns:1fr;gap:28px}
@@ -496,7 +510,7 @@ figure{margin:0}
   .site-head .wrap{min-height:52px}
   .head-actions{gap:8px}
   .head-actions .head-link{display:none}
-  .logo .logo-img{height:28px}
+  .logo .logo-img{height:26px;max-height:26px}
   .logo .logo-img-foot{height:24px}
   .pill-btn{min-height:36px;padding:0 13px;font-size:13px}
 
@@ -514,8 +528,12 @@ figure{margin:0}
   .hero-cta{width:100%}
   .hero-cta .btn{flex:1 1 auto;min-height:52px;font-size:15.5px;padding:0 16px}
   .hero-trust{gap:5px 14px;font-size:12.5px}
-  .hero-foot{margin-top:22px;flex-direction:column;align-items:stretch;gap:10px}
-  .hero-foot .hero-trust-note{display:none}
+  .hero-foot{margin-top:18px;flex-direction:column;align-items:stretch;gap:10px}
+  .hero-bio{gap:8px}
+  .hb-quote{font-size:16.5px;padding:10px 13px;border-left-width:4px;border-radius:11px}
+  .hb-list{gap:5px}
+  .hb-list li{font-size:14px;gap:6px}
+  .hb-list .ck{width:19px;height:19px}
   .profile-strip{width:100%}
   .profile-strip .ps-go{margin-left:auto}
 
