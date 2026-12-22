@@ -281,7 +281,7 @@
   });
 
   /* 연락 클릭 기록 (gtag가 있을 때만) */
-  document.querySelectorAll('a[href^="tel:"], a[href*="open.kakao.com"]').forEach(function (a) {
+  document.querySelectorAll('a[href^="tel:"], a[href*="pf.kakao.com"]').forEach(function (a) {
     a.addEventListener('click', function () {
       var method = a.getAttribute('href').indexOf('tel:') === 0 ? 'tel' : 'kakao';
       track('contact_click', { method: method, source: SOURCE });

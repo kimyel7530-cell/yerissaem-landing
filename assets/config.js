@@ -19,5 +19,5 @@ window.LANDING_CONFIG = {
 
   // 상담 연락처 (바꿀 일 없으면 그대로)
   phone: "01023271094",
-  kakaoUrl: "https://open.kakao.com/o/sAZsbWWh"
+  kakaoUrl: "https://pf.kakao.com/_xoIxbMX"
 };
