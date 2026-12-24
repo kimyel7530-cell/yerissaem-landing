@@ -200,6 +200,12 @@
   }
 
   /* ---------- 5. 텔레그램 중계로 동시 push ---------- */
+  function cfgNow() { return window.LANDING_CONFIG || CFG || {}; }
+
+  function webhookUrl() {
+    return String(cfgNow().notifyWebhookUrl || '').trim();
+  }
+
   function collectPayload(form) {
     var data = {};
     new FormData(form).forEach(function (value, key) {
@@ -208,13 +214,14 @@
     });
     var ch = CHANNELS[SOURCE] || CHANNELS.blog;
     data.source_label = ch.label;
-    data.site = CFG.siteName || '교육의 美 랜딩';
-    if (CFG.notifySecret) data.secret = CFG.notifySecret;
+    data.site = cfgNow().siteName || '교육의 美 랜딩';
+    if (cfgNow().notifySecret) data.secret = cfgNow().notifySecret;
     return data;
   }
 
+  /* Netlify 등: 기존 폼 전송과 "동시에" 중계로 한 번 더 push (실패해도 폼 전송엔 영향 없음) */
   function pushTelegram(form) {
-    var url = String(CFG.notifyWebhookUrl || '').trim();
+    var url = webhookUrl();
     if (!url) return false; // 설정 전에는 아무 것도 보내지 않음
     var body = JSON.stringify(collectPayload(form));
     try {
@@ -237,6 +244,39 @@
       } catch (e2) { }
       return false;
     }
+  }
+
+  /* GitHub Pages 에서 중계(GAS)로 접수할 때: 전송이 끝나거나 최대 1.2초 뒤 done() → thanks/ 로 이동.
+     keepalive:true 라서 이동한 뒤에도 요청은 살아남는다. */
+  function sendViaWebhook(form, done) {
+    var url = webhookUrl();
+    var body = JSON.stringify(collectPayload(form));
+    var finished = false;
+    var timer = null;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (timer) clearTimeout(timer);
+      try { done(); } catch (e) { }
+    }
+    if (!url) { finish(); return; }
+    try {
+      if (typeof fetch === 'function') {
+        timer = setTimeout(finish, 1200);
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: body
+        }).then(finish, finish);
+        return;
+      }
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=utf-8' }));
+      }
+    } catch (e) { }
+    finish();
   }
 
   function track(eventName, params) {
@@ -264,16 +304,31 @@
   document.querySelectorAll('form[data-netlify]').forEach(function (form) {
     fillHidden(form); // 처음부터 채워 두고
     form.addEventListener('submit', function (e) {
+      // 전송 중 중복 클릭 방지 — 이미 보내는 중이면 두 번째 제출은 무시
+      if (form.getAttribute('data-submitting') === '1') { e.preventDefault(); return; }
       fillHidden(form);            // 제출 직전 시각으로 다시 갱신
-      pushTelegram(form);          // 텔레그램(설정된 경우만) — 실패해도 아래 Netlify 전송은 그대로 진행
       track('generate_lead', { source: SOURCE, form_name: form.getAttribute('name') || '' });
-      if (IS_STATIC_PREVIEW) {     // GitHub Pages 미리보기 — 저장될 곳이 없으니 405 대신 안내
+      var btn = form.querySelector('button[type="submit"]');
+
+      if (IS_STATIC_PREVIEW) {     // GitHub Pages — Netlify Forms 백엔드가 없음
         e.preventDefault();
+        if (webhookUrl()) {
+          // 중계(GAS) 주소가 설정돼 있으면 GitHub Pages 에서도 막지 않고 중계로 접수한 뒤 thanks/ 로 이동
+          form.setAttribute('data-submitting', '1');
+          if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = '접수 중…'; }
+          var action = form.getAttribute('action') || '../thanks/';
+          sendViaWebhook(form, function () { window.location.href = action; });
+          return;
+        }
+        // 설정 전에는 저장될 곳이 없으니 405 대신 안내
         showPreviewNotice(form);
         try { form.querySelector('.gh-preview-note').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { }
         return;
       }
-      var btn = form.querySelector('button[type="submit"]');
+
+      // Netlify 등: 기존 Netlify Forms 전송은 그대로 두고, 설정이 있으면 텔레그램 중계로 한 번 더 push
+      pushTelegram(form);
+      form.setAttribute('data-submitting', '1');
       if (btn) {
         setTimeout(function () { btn.disabled = true; btn.textContent = '접수 중…'; }, 30);
       }

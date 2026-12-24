@@ -9,7 +9,7 @@
 window.LANDING_CONFIG = {
   // 텔레그램 알림을 켜려면 여기에만 주소를 넣으세요 (Google Apps Script 웹앱 .../exec 또는 Cloudflare Worker URL).
   // 비워 두면 알림 꺼짐 — Netlify 폼 전송에는 아무 영향 없음.
-  notifyWebhookUrl: "",
+  notifyWebhookUrl: "https://script.google.com/macros/s/AKfycbzo0_bGd72e4wO7FTv1xWlU7J6Knwh-dhU9XM45Cmq_Q-Ey91Jaj--q4_lwBIRvZkoRLw/exec",
 
   // (선택) GAS 코드의 SECRET 과 같은 값을 넣으면, 낯선 사람이 이 주소로 장난치는 걸 걸러낼 수 있어요.
   notifySecret: "",
