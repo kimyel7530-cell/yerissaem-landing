@@ -16,10 +16,10 @@
 
   /* 네이버 파워컨텐츠 광고그룹 → 유입 이름 (원고의 짧은 캠페인명도 같이 매핑) */
   var CAMPAIGN_LABELS = {
-    group1_planner: '파워컨텐츠-상담·플래너', planner: '파워컨텐츠-상담·플래너',
-    group2_transfer: '파워컨텐츠-편입·학사', transfer: '파워컨텐츠-편입·학사',
-    group3_sw2: '파워컨텐츠-사복2급', sw2: '파워컨텐츠-사복2급',
-    group4_cyber: '파워컨텐츠-사이버대비교', cyber: '파워컨텐츠-사이버대비교'
+    group1_planner: '파워컨텐츠-상담·플래너', planner: '파워컨텐츠-상담·플래너', group1: '파워컨텐츠-상담·플래너',
+    group2_transfer: '파워컨텐츠-편입·학사', transfer: '파워컨텐츠-편입·학사', group2: '파워컨텐츠-편입·학사',
+    group3_sw2: '파워컨텐츠-사복2급', sw2: '파워컨텐츠-사복2급', group3: '파워컨텐츠-사복2급',
+    group4_cyber: '파워컨텐츠-사이버대비교', cyber: '파워컨텐츠-사이버대비교', group4: '파워컨텐츠-사이버대비교'
   };
 
   function readStoredUtm() {
