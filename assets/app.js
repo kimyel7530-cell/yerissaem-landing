@@ -10,6 +10,52 @@
   var CFG = window.LANDING_CONFIG || {};
   var PAGE = window.__LANDING_PAGE__ || { source: '', variant: '', path: '' };
 
+  /* ---------- 1-0. UTM 꼬리표 — 페이지 진입 시 읽어 sessionStorage 에 보관 ---------- */
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var UTM_STORE_KEY = 'yr_landing_utm_v1';
+
+  /* 네이버 파워컨텐츠 광고그룹 → 유입 이름 (원고의 짧은 캠페인명도 같이 매핑) */
+  var CAMPAIGN_LABELS = {
+    group1_planner: '파워컨텐츠-상담·플래너', planner: '파워컨텐츠-상담·플래너',
+    group2_transfer: '파워컨텐츠-편입·학사', transfer: '파워컨텐츠-편입·학사',
+    group3_sw2: '파워컨텐츠-사복2급', sw2: '파워컨텐츠-사복2급',
+    group4_cyber: '파워컨텐츠-사이버대비교', cyber: '파워컨텐츠-사이버대비교'
+  };
+
+  function readStoredUtm() {
+    try {
+      var raw = window.sessionStorage.getItem(UTM_STORE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      return obj && typeof obj === 'object' ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  function captureUtm() {
+    var q = query();
+    var fromUrl = null;
+    if (q) {
+      UTM_KEYS.forEach(function (k) {
+        var v = q.get(k);
+        if (v) { fromUrl = fromUrl || {}; fromUrl[k] = String(v).trim().slice(0, 120); }
+      });
+    }
+    if (fromUrl) {
+      /* 페이지 진입 시 URL에 UTM 이 있으면 새로 저장 (같은 탭에서 다른 광고 링크로 다시 들어오면 갱신) */
+      var rec = { ts: Date.now(), path: window.location.pathname, referrer: document.referrer || '' };
+      UTM_KEYS.forEach(function (k) { rec[k] = fromUrl[k] || ''; });
+      try { window.sessionStorage.setItem(UTM_STORE_KEY, JSON.stringify(rec)); } catch (e) { }
+      return rec;
+    }
+    return readStoredUtm();
+  }
+
+  var UTM = captureUtm();
+
+  function hasUtm(u) {
+    return !!(u && UTM_KEYS.some(function (k) { return !!u[k]; }));
+  }
+
   /* ---------- 1. 유입 채널 ---------- */
   var CHANNELS = {
     blog: { label: '블로그', short: '블로그' },
@@ -30,6 +76,10 @@
     return SOURCE_ALIASES[key] || '';
   }
 
+  function cleanUtmSource(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_\-]/g, '').slice(0, 40);
+  }
+
   function query() {
     try { return new URLSearchParams(window.location.search); } catch (e) { return null; }
   }
@@ -40,6 +90,13 @@
       var fromQuery = normalizeSource(q.get('src'));
       if (fromQuery) return fromQuery;
     }
+    /* UTM 이 있으면 utm_source 를 우선 기록 (예: naver_powercontent). 인스타·쓰레드·블로그면 기존 채널로 통일 */
+    if (hasUtm(UTM) && UTM.utm_source) {
+      var knownSrc = normalizeSource(UTM.utm_source);
+      if (knownSrc) return knownSrc;
+      var rawSrc = cleanUtmSource(UTM.utm_source);
+      if (rawSrc) return rawSrc;
+    }
     if (PAGE.source && CHANNELS[PAGE.source]) return PAGE.source;
     var ref = document.referrer || '';
     if (/instagram\.com/i.test(ref)) return 'yerissaem_insta';
@@ -47,13 +104,30 @@
     return 'blog';
   }
 
+  function resolveInflowLabel() {
+    if (hasUtm(UTM)) {
+      var camp = String(UTM.utm_campaign || '').trim().toLowerCase();
+      if (camp && CAMPAIGN_LABELS[camp]) return CAMPAIGN_LABELS[camp];
+      var known = normalizeSource(UTM.utm_source);
+      if (known && CHANNELS[known]) return CHANNELS[known].label;
+      var raw = cleanUtmSource(UTM.utm_source);
+      if (camp) return (raw ? raw + '-' : '') + camp;
+      if (raw) return raw;
+    }
+    var ch = CHANNELS[SOURCE] || CHANNELS.blog;
+    return ch.label;
+  }
+
   var SOURCE = currentSource();
+  var INFLOW_LABEL = resolveInflowLabel();
   document.body.setAttribute('data-source', SOURCE);
 
   function applyChannelLabels() {
-    var ch = CHANNELS[SOURCE] || CHANNELS.blog;
-    document.querySelectorAll('[data-channel-label]').forEach(function (el) { el.textContent = ch.label; });
-    document.querySelectorAll('[data-channel-short]').forEach(function (el) { el.textContent = ch.short; });
+    var ch = CHANNELS[SOURCE];
+    var label = INFLOW_LABEL || (ch ? ch.label : SOURCE);
+    var short = ch ? ch.short : label;
+    document.querySelectorAll('[data-channel-label]').forEach(function (el) { el.textContent = label; });
+    document.querySelectorAll('[data-channel-short]').forEach(function (el) { el.textContent = short; });
     document.querySelectorAll('[data-source-badge]').forEach(function (el) { el.setAttribute('data-src', SOURCE); });
   }
 
@@ -187,14 +261,21 @@
   }
 
   function fillHidden(form) {
-    var q = query();
+    var has = hasUtm(UTM);
     setField(form, 'source', SOURCE);
     setField(form, 'landing_variant', PAGE.variant || SOURCE);
     setField(form, 'referrer', document.referrer || 'direct');
-    setField(form, 'utm_source', q ? (q.get('utm_source') || '') : '');
-    setField(form, 'utm_medium', q ? (q.get('utm_medium') || '') : '');
-    setField(form, 'utm_campaign', q ? (q.get('utm_campaign') || '') : '');
-    setField(form, 'utm_content', q ? (q.get('utm_content') || '') : '');
+    setField(form, 'utm_source', UTM ? (UTM.utm_source || '') : '');
+    setField(form, 'utm_medium', UTM ? (UTM.utm_medium || '') : '');
+    setField(form, 'utm_campaign', UTM ? (UTM.utm_campaign || '') : '');
+    setField(form, 'utm_content', UTM ? (UTM.utm_content || '') : '');
+    setField(form, 'utm_term', UTM ? (UTM.utm_term || '') : '');
+    /* 유입 경로 이름 — UTM 이 있을 때만 채움 (없으면 기존 채널 이름 그대로) */
+    setField(form, 'source_label', has ? INFLOW_LABEL : '');
+    if (has) {
+      var subj = form.querySelector('[name="subject"]');
+      if (subj) subj.value = '[유입: ' + INFLOW_LABEL + '] [교육의 美] 새 상담 신청';
+    }
     setField(form, 'page_url', window.location.href);
     setField(form, 'submitted_at', new Date().toISOString());
   }
@@ -212,8 +293,8 @@
       if (key === 'bot-field' || key === 'form-name') return;
       data[key] = typeof value === 'string' ? value : String(value);
     });
-    var ch = CHANNELS[SOURCE] || CHANNELS.blog;
-    data.source_label = ch.label;
+    var ch = CHANNELS[SOURCE];
+    data.source_label = INFLOW_LABEL || (ch ? ch.label : '블로그');
     data.site = cfgNow().siteName || '교육의 美 랜딩';
     if (cfgNow().notifySecret) data.secret = cfgNow().notifySecret;
     return data;
@@ -307,7 +388,7 @@
       // 전송 중 중복 클릭 방지 — 이미 보내는 중이면 두 번째 제출은 무시
       if (form.getAttribute('data-submitting') === '1') { e.preventDefault(); return; }
       fillHidden(form);            // 제출 직전 시각으로 다시 갱신
-      track('generate_lead', { source: SOURCE, form_name: form.getAttribute('name') || '' });
+      track('generate_lead', { source: SOURCE, form_name: form.getAttribute('name') || '', utm_campaign: UTM ? (UTM.utm_campaign || '') : '' });
       var btn = form.querySelector('button[type="submit"]');
 
       if (IS_STATIC_PREVIEW) {     // GitHub Pages — Netlify Forms 백엔드가 없음
